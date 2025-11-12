@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi Huerta</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #1b3b1a; /* verde oscuro */
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      text-align: center;
+    }
+
+    header {
+      background-color: #145214;
+      padding: 15px;
+      font-size: 1.5em;
+      font-weight: bold;
+    }
+
+    .pantalla {
+      display: none;
+      padding: 20px;
+    }
+
+    .activa {
+      display: block;
+    }
+
+    button {
+      background-color: #6fc36f; /* verde claro */
+      border: none;
+      color: #000;
+      padding: 15px 25px;
+      margin: 10px;
+      border-radius: 10px;
+      font-size: 1.1em;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #98e098;
+    }
+
+    .info, .plaga {
+      background-color: #264b26;
+      padding: 15px;
+      border-radius: 10px;
+      margin: 15px auto;
+      max-width: 400px;
+    }
+
+    .volver {
+      margin-top: 20px;
+      background-color: #98e098;
+    }
+
+    table {
+      width: 90%;
+      margin: 20px auto;
+      border-collapse: collapse;
+      background-color: #264b26;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      border: 1px solid #6fc36f;
+      padding: 10px;
+      text-align: center;
+    }
+
+    th {
+      background-color: #145214;
+    }
+
+    input[type="text"], input[type="number"] {
+      padding: 8px;
+      border-radius: 5px;
+      border: none;
+      width: 80%;
+      margin: 5px;
+    }
+
+    .icono {
+      font-size: 1.5em;
+      margin-right: 5px;
+    }
+
+    .btn-borrar {
+      background-color: #e76f51;
+      color: #fff;
+    }
+
+    .btn-borrar:hover {
+      background-color: #ff8c70;
+    }
+  </style>
+</head>
+<body>
+  <header>🌿 Mi Huerta</header>
+
+  <!-- Pantalla principal -->
+  <div id="inicio" class="pantalla activa">
+    <h2>Menú Principal</h2>
+    <button onclick="mostrarPantalla('cultivos')">Cultivos</button>
+    <button onclick="mostrarPantalla('plagas')">Plagas</button>
+    <button onclick="mostrarPantalla('stock')">Stock de Mercadería</button>
+  </div>
+
+  <!-- Pantalla de cultivos -->
+  <div id="cultivos" class="pantalla">
+    <h2>Cultivos</h2>
+    <button onclick="mostrarInfo('Tomate')">Tomate</button>
+    <button onclick="mostrarInfo('Albahaca')">Albahaca</button>
+    <button onclick="mostrarInfo('Lechuga')">Lechuga</button>
+    <button onclick="mostrarInfo('Acelga')">Acelga</button>
+    <button onclick="mostrarInfo('Papa')">Papa</button>
+    <button onclick="mostrarInfo('Perejil')">Perejil</button>
+    <button onclick="mostrarInfo('Morrones')">Morrones</button>
+
+    <div id="infoCultivo" class="info"></div>
+    <button class="volver" onclick="mostrarPantalla('inicio')">Volver al inicio</button>
+  </div>
+
+  <!-- Pantalla de plagas -->
+  <div id="plagas" class="pantalla">
+    <h2>Plagas Comunes</h2>
+    <div id="listaPlagas"></div>
+    <button class="volver" onclick="mostrarPantalla('inicio')">Volver al inicio</button>
+  </div>
+
+  <!-- Pantalla de stock -->
+  <div id="stock" class="pantalla">
+    <h2>Stock de Mercadería</h2>
+
+    <div>
+      <input type="text" id="verduraInput" placeholder="Verdura">
+      <input type="number" id="kilosInput" placeholder="Kilos">
+      <button onclick="agregarStock()">Agregar</button>
+    </div>
+
+    <table id="tablaStock">
+      <thead>
+        <tr>
+          <th>Verdura</th>
+          <th>Kilos</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+
+    <button class="btn-borrar" onclick="borrarStock()">🗑️ Borrar todo el stock</button>
+    <button class="volver" onclick="mostrarPantalla('inicio')">Volver al inicio</button>
+  </div>
+
+  <script>
+    // --- Cambio de pantallas ---
+    function mostrarPantalla(id) {
+      document.querySelectorAll('.pantalla').forEach(p => p.classList.remove('activa'));
+      document.getElementById(id).classList.add('activa');
+      document.getElementById('infoCultivo').innerHTML = '';
+    }
+
+    // --- Datos de cultivos ---
+    const datosCultivos = {
+      "Tomate": { siembra: "Agosto - Octubre", cosecha: "Diciembre - Febrero", estacion: "Primavera" },
+      "Albahaca": { siembra: "Septiembre - Noviembre", cosecha: "Diciembre - Marzo", estacion: "Primavera - Verano" },
+      "Lechuga": { siembra: "Todo el año", cosecha: "30-60 días después de siembra", estacion: "Todo el año" },
+      "Acelga": { siembra: "Marzo - Septiembre", cosecha: "60-90 días después", estacion: "Otoño - Primavera" },
+      "Papa": { siembra: "Agosto - Octubre", cosecha: "Enero - Marzo", estacion: "Primavera - Verano" },
+      "Perejil": { siembra: "Todo el año", cosecha: "90 días después", estacion: "Todo el año" },
+      "Morrones": { siembra: "Agosto - Octubre", cosecha: "Diciembre - Marzo", estacion: "Primavera - Verano" }
+    };
+
+    function mostrarInfo(cultivo) {
+      const info = datosCultivos[cultivo];
+      const div = document.getElementById("infoCultivo");
+      div.innerHTML = `
+        <h3>${cultivo}</h3>
+        <p><b>Fecha de siembra:</b> ${info.siembra}</p>
+        <p><b>Fecha de cosecha:</b> ${info.cosecha}</p>
+        <p><b>Estación de siembra:</b> ${info.estacion}</p>
+      `;
+    }
+
+    // --- Datos de plagas ---
+    const plagas = [
+      { icono: "🐛", nombre: "Pulgón", afecta: "Tomate, lechuga, morrones", desc: "Insecto pequeño que chupa la savia de las plantas." },
+      { icono: "🦗", nombre: "Grillo", afecta: "Lechuga, acelga", desc: "Roedor de hojas jóvenes, activo de noche." },
+      { icono: "🐞", nombre: "Escarabajo", afecta: "Papa, tomate", desc: "Come hojas y flores, dejando agujeros visibles." },
+      { icono: "🦋", nombre: "Oruga", afecta: "Acelga, perejil, lechuga", desc: "Larva que devora hojas y tallos tiernos." },
+      { icono: "🪰", nombre: "Mosca blanca", afecta: "Tomate, morrón, albahaca", desc: "Produce manchas amarillas y debilita la planta." }
+    ];
+
+    const listaPlagas = document.getElementById("listaPlagas");
+    plagas.forEach(p => {
+      const div = document.createElement("div");
+      div.className = "plaga";
+      div.innerHTML = `
+        <h3><span class="icono">${p.icono}</span>${p.nombre}</h3>
+        <p><b>Afecta a:</b> ${p.afecta}</p>
+        <p><b>Descripción:</b> ${p.desc}</p>
+      `;
+      listaPlagas.appendChild(div);
+    });
+
+    // --- Stock con localStorage ---
+    const tablaBody = document.querySelector("#tablaStock tbody");
+
+    window.onload = function() {
+      const datosGuardados = JSON.parse(localStorage.getItem("stockHuerta")) || [];
+      datosGuardados.forEach(item => agregarFila(item.verdura, item.kilos));
+    };
+
+    function agregarStock() {
+      const verdura = document.getElementById("verduraInput").value.trim();
+      const kilos = document.getElementById("kilosInput").value.trim();
+      if (verdura && kilos) {
+        agregarFila(verdura, kilos);
+        guardarStock();
+        document.getElementById("verduraInput").value = "";
+        document.getElementById("kilosInput").value = "";
+      } else {
+        alert("Por favor completa ambos campos.");
+      }
+    }
+
+    function agregarFila(verdura, kilos) {
+      const fila = document.createElement("tr");
+      fila.innerHTML = `<td>${verdura}</td><td>${kilos}</td>`;
+      tablaBody.appendChild(fila);
+    }
+
+    function guardarStock() {
+      const filas = tablaBody.querySelectorAll("tr");
+      const datos = [];
+      filas.forEach(fila => {
+        const celdas = fila.querySelectorAll("td");
+        datos.push({ verdura: celdas[0].innerText, kilos: celdas[1].innerText });
+      });
+      localStorage.setItem("stockHuerta", JSON.stringify(datos));
+    }
+
+    function borrarStock() {
+      if (confirm("¿Seguro que querés borrar todo el stock?")) {
+        localStorage.removeItem("stockHuerta");
+        tablaBody.innerHTML = "";
+      }
+    }
+  </script>
+</body>
+</html>
